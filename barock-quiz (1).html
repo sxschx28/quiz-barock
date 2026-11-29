@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz: Die Kunstepoche Barock</title>
+<style>
+:root{
+  --scale:1;
+  --bg1:#eef2fb; --bg2:#f7f1ec;
+  --blob1:#a9c4ff; --blob2:#ffd3b0; --blob3:#c9f0e0;
+  --text:#1d1d1f; --muted:#5f6470;
+  --glass:rgba(255,255,255,.62); --glass-strong:rgba(255,255,255,.82);
+  --glass-border:rgba(255,255,255,.75);
+  --line:rgba(0,0,0,.08);
+  --shadow:0 10px 40px rgba(31,41,80,.10), 0 2px 8px rgba(31,41,80,.05);
+  --accent:#0071e3; --accent2:#5e5ce6; --accent-soft:rgba(0,113,227,.12);
+  --ok:#1f9d46; --ok-bg:rgba(52,199,89,.20); --ok-line:#34c759;
+  --bad:#d92d20; --bad-bg:rgba(255,69,58,.15); --bad-line:#ff453a;
+  --ans:rgba(255,255,255,.72);
+  --ease:cubic-bezier(.22,.8,.24,1);
+}
+html[data-theme="dark"]{
+  --bg1:#0d1020; --bg2:#1a1426;
+  --blob1:#2c4a9a; --blob2:#6b3a6e; --blob3:#1c5a5a;
+  --text:#f5f5f7; --muted:#a6abb8;
+  --glass:rgba(34,36,52,.58); --glass-strong:rgba(44,46,66,.85);
+  --glass-border:rgba(255,255,255,.12);
+  --line:rgba(255,255,255,.10);
+  --shadow:0 14px 50px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.3);
+  --accent:#4da3ff; --accent2:#8e8cff; --accent-soft:rgba(77,163,255,.18);
+  --ok:#4ade80; --ok-bg:rgba(52,199,89,.22); --ok-line:#34c759;
+  --bad:#ff8a80; --bad-bg:rgba(255,69,58,.20); --bad-line:#ff453a;
+  --ans:rgba(255,255,255,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:calc(16px * var(--scale));-webkit-text-size-adjust:100%}
+body{
+  min-height:100vh;min-height:100dvh;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI Variable","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:var(--text);background:var(--bg1);
+  -webkit-font-smoothing:antialiased;letter-spacing:-.01em;overflow-x:hidden;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;letter-spacing:inherit}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* ---------- Hintergrund ---------- */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2))}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.75;will-change:transform}
+.blob.b1{width:48vmax;height:48vmax;background:var(--blob1);top:-14vmax;left:-12vmax;animation:float1 26s ease-in-out infinite alternate}
+.blob.b2{width:42vmax;height:42vmax;background:var(--blob2);bottom:-16vmax;right:-10vmax;animation:float2 30s ease-in-out infinite alternate}
+.blob.b3{width:32vmax;height:32vmax;background:var(--blob3);top:35%;left:45%;opacity:.55;animation:float3 34s ease-in-out infinite alternate}
+@keyframes float1{to{transform:translate(8vmax,6vmax) scale(1.1)}}
+@keyframes float2{to{transform:translate(-8vmax,-5vmax) scale(1.08)}}
+@keyframes float3{to{transform:translate(-10vmax,6vmax) scale(.9)}}
+.bg-img{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .6s}
+.bg-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05))}
+html[data-theme="dark"] .bg-img::after{background:rgba(0,0,0,.35)}
+body.has-bg .bg-img{opacity:1}
+body.has-bg .blob{display:none}
+
+/* ---------- Topbar ---------- */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+  padding:calc(14px + env(safe-area-inset-top)) clamp(14px,3vw,32px) 10px;pointer-events:none}
+.topbar>*{pointer-events:auto;position:relative}
+.topbar::before{content:"";position:absolute;inset:0 0 -14px;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,var(--bg1),transparent);opacity:.9;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  -webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:.9rem;color:var(--muted);
+  padding:8px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-border);
+  backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%)}
+.brand i{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.tools{display:flex;gap:10px;align-items:center}
+.icon-btn,.pill-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:44px;min-width:44px;padding:0 14px;border-radius:999px;font-weight:600;font-size:.9rem;
+  background:var(--glass);border:1px solid var(--glass-border);box-shadow:var(--shadow);
+  backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
+  transition:transform .2s var(--ease),background .2s,box-shadow .2s}
+.icon-btn{padding:0;width:44px}
+.icon-btn:hover,.pill-btn:hover{transform:translateY(-1px);background:var(--glass-strong)}
+.icon-btn:active,.pill-btn:active{transform:scale(.95)}
+.icon-btn svg,.pill-btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pill-btn.on{background:var(--accent);color:#fff;border-color:transparent}
+#gearBtn svg{transition:transform .5s var(--ease)}
+#gearBtn:hover svg{transform:rotate(60deg)}
+
+/* ---------- Layout ---------- */
+main{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;
+  padding:calc(84px + env(safe-area-inset-top)) clamp(14px,3vw,40px) calc(36px + env(safe-area-inset-bottom))}
+.screen{display:none;width:100%;max-width:980px}
+.screen.active{display:block;animation:screenIn .6s var(--ease) both}
+@keyframes screenIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+.card{background:var(--glass);border:1px solid var(--glass-border);border-radius:32px;box-shadow:var(--shadow);
+  backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%)}
+
+/* ---------- Passwort-Sperre ---------- */
+.lock{padding:clamp(28px,6vw,72px);text-align:center;max-width:480px;margin:0 auto}
+.lock .lock-icon{width:72px;height:72px;margin:0 auto 22px;border-radius:22px;display:grid;place-items:center;
+  background:var(--accent-soft);color:var(--accent)}
+.lock .lock-icon svg{width:36px;height:36px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lock h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;font-weight:800;letter-spacing:-.03em}
+.lock p.lead{margin:14px auto 0;max-width:28em;font-size:clamp(1rem,1.8vw,1.15rem);line-height:1.5;color:var(--muted)}
+.lock-form{margin-top:32px;display:flex;flex-direction:column;gap:16px;align-items:stretch}
+.lock-field{position:relative}
+.lock-field input{
+  width:100%;padding:18px 52px 18px 22px;border-radius:18px;font-size:1.15rem;font-weight:550;
+  background:var(--ans);border:2px solid var(--line);color:var(--text);
+  outline:none;transition:border-color .2s,box-shadow .2s}
+.lock-field input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.lock-field input::placeholder{color:var(--muted);opacity:.7}
+.lock-field .toggle-pw{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+  color:var(--muted);transition:background .2s,color .2s}
+.lock-field .toggle-pw:hover{background:var(--accent-soft);color:var(--accent)}
+.lock-field .toggle-pw svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lock-error{display:none;margin-top:4px;padding:12px 16px;border-radius:14px;font-size:.95rem;font-weight:600;
+  background:var(--bad-bg);border:1px solid var(--bad-line);color:var(--bad);text-align:left}
+.lock-error.show{display:block;animation:fbIn .4s var(--ease) both}
+.lock .btn-primary{margin-top:8px;width:100%}
+.lock .btn-primary:disabled{opacity:.55}
+body.locked .tools,
+body.locked .brand{display:none}
+
+/* ---------- Start ---------- */
+.hero{padding:clamp(28px,6vw,72px);text-align:center}
+.eyebrow{display:inline-block;font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);padding:7px 16px;border-radius:999px;margin-bottom:26px}
+.hero h1{font-size:clamp(2rem,5.2vw,3.6rem);line-height:1.08;font-weight:800;letter-spacing:-.03em}
+.hero h1 span{background:linear-gradient(120deg,var(--accent),var(--accent2) 60%,#bf5af2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{margin:22px auto 0;max-width:36em;font-size:clamp(1.05rem,2vw,1.3rem);line-height:1.55;color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:38px auto 0;max-width:720px}
+.fact{padding:18px 12px;border-radius:22px;background:var(--ans);border:1px solid var(--line)}
+.fact b{display:block;font-size:clamp(1.6rem,3.4vw,2.3rem);font-weight:800;letter-spacing:-.03em}
+.fact small{display:block;margin-top:4px;font-size:.88rem;color:var(--muted);line-height:1.3}
+.btn-primary{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:40px;
+  padding:20px 44px;border-radius:999px;font-size:clamp(1.15rem,2vw,1.4rem);font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 12px 30px rgba(0,113,227,.35),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .25s var(--ease),box-shadow .25s,filter .2s}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(0,113,227,.42),inset 0 1px 0 rgba(255,255,255,.35);filter:brightness(1.05)}
+.btn-primary:active{transform:scale(.97)}
+.btn-primary:disabled,.btn-ghost:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;filter:none}
+.btn-ghost{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:16px 30px;border-radius:999px;font-size:1.05rem;font-weight:650;
+  background:var(--ans);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.05);
+  transition:transform .2s var(--ease),background .2s,box-shadow .2s}
+.btn-ghost:hover{transform:translateY(-2px);background:var(--glass-strong);box-shadow:0 8px 22px rgba(0,0,0,.10)}
+.btn-ghost:active{transform:scale(.97)}
+
+/* ---------- Quiz ---------- */
+.quiz{padding:clamp(20px,3.6vw,44px)}
+.q-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.q-count{font-weight:700;font-size:1rem;color:var(--accent);letter-spacing:.02em}
+.q-score{font-size:.9rem;color:var(--muted);font-weight:600}
+.progress{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.progress>div{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));
+  transition:width .6s var(--ease);box-shadow:0 0 14px rgba(94,92,230,.45)}
+.dots{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.dot{width:32px;height:32px;border-radius:50%;font-size:.8rem;font-weight:700;display:grid;place-items:center;
+  background:var(--ans);border:1px solid var(--line);color:var(--muted);transition:transform .2s var(--ease),background .2s}
+.dot:hover:not(:disabled){transform:scale(1.12)}
+.dot:disabled{opacity:.45;cursor:default}
+.dot.cur{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.dot.ok{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok)}
+.dot.bad{background:var(--bad-bg);border-color:var(--bad-line);color:var(--bad)}
+.q-body{margin-top:26px}
+.q-body.slide-next{animation:slideNext .5s var(--ease) both}
+.q-body.slide-prev{animation:slidePrev .5s var(--ease) both}
+@keyframes slideNext{from{opacity:0;transform:translateX(44px)}to{opacity:1;transform:none}}
+@keyframes slidePrev{from{opacity:0;transform:translateX(-44px)}to{opacity:1;transform:none}}
+.q-text{font-size:clamp(1.35rem,2.9vw,2.15rem);line-height:1.25;font-weight:750;letter-spacing:-.025em}
+.answers{display:grid;gap:14px;margin-top:28px;grid-template-columns:1fr}
+.ans{
+  display:flex;align-items:center;gap:16px;text-align:left;width:100%;
+  padding:clamp(14px,2vw,22px);border-radius:22px;font-size:clamp(1.02rem,1.9vw,1.3rem);line-height:1.35;font-weight:550;
+  background:var(--ans);border:2px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.04);
+  transition:transform .22s var(--ease),box-shadow .22s,background .25s,border-color .25s}
+.ans .letter{flex:none;width:2.4em;height:2.4em;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:.95em;
+  background:var(--accent-soft);color:var(--accent);transition:background .25s,color .25s}
+.ans .txt{flex:1}
+.ans .tag{flex:none;font-size:.72em;font-weight:700;padding:5px 11px;border-radius:99px;background:rgba(0,0,0,.07);color:var(--muted);white-space:nowrap}
+html[data-theme="dark"] .ans .tag{background:rgba(255,255,255,.12)}
+.ans:not(.locked):hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,60,160,.16);border-color:var(--accent);background:var(--glass-strong)}
+.ans:not(.locked):active{transform:scale(.985)}
+.ans.locked{cursor:default}
+.ans.correct{background:var(--ok-bg);border-color:var(--ok-line);box-shadow:0 8px 24px rgba(52,199,89,.22)}
+.ans.correct .letter{background:var(--ok-line);color:#fff}
+.ans.wrong{background:var(--bad-bg);border-color:var(--bad-line)}
+.ans.wrong .letter{background:var(--bad-line);color:#fff}
+.ans.wrong:not(.chosen){opacity:.88}
+.ans.chosen{outline:3px solid rgba(0,0,0,.14);outline-offset:2px}
+html[data-theme="dark"] .ans.chosen{outline-color:rgba(255,255,255,.35)}
+.ans.reveal.correct{animation:pop .65s var(--ease) both}
+.ans.reveal.wrong{animation:soft .5s var(--ease) both}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.035);box-shadow:0 0 0 10px rgba(52,199,89,.25)}100%{transform:scale(1)}}
+@keyframes soft{0%{opacity:.4}100%{opacity:.88}}
+
+.feedback{display:none;margin-top:24px;padding:clamp(16px,2.4vw,26px);border-radius:24px;border:2px solid var(--line);
+  background:var(--glass-strong)}
+.feedback.show{display:block}
+.feedback.show.reveal{animation:fbIn .55s var(--ease) both}
+@keyframes fbIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.feedback.ok{border-color:var(--ok-line);background:linear-gradient(180deg,var(--ok-bg),var(--glass-strong))}
+.feedback.bad{border-color:var(--bad-line);background:linear-gradient(180deg,var(--bad-bg),var(--glass-strong))}
+.fb-top{display:flex;align-items:center;gap:16px}
+.fb-badge{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.fb-badge svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.feedback.ok .fb-badge{background:var(--ok-line)}
+.feedback.bad .fb-badge{background:var(--bad-line)}
+.feedback.reveal .fb-badge{animation:badge .6s var(--ease) .1s both}
+@keyframes badge{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+.fb-title{font-size:clamp(1.3rem,2.6vw,1.9rem);font-weight:800;letter-spacing:-.02em}
+.feedback.ok .fb-title{color:var(--ok)}
+.feedback.bad .fb-title{color:var(--bad)}
+.fb-sub{font-size:clamp(1rem,1.8vw,1.2rem);color:var(--muted);margin-top:2px;font-weight:550}
+.fb-expl{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:clamp(1rem,1.8vw,1.2rem);line-height:1.55}
+.fb-expl b{font-weight:750}
+
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:28px;flex-wrap:wrap}
+.nav .hint{flex:1;text-align:center;font-size:.9rem;color:var(--muted);min-width:140px}
+.nav .btn-primary{margin-top:0;padding:16px 34px;font-size:1.1rem}
+.nav .btn-ghost{padding:16px 28px}
+
+/* ---------- Ergebnis ---------- */
+.result{padding:clamp(26px,5vw,60px);text-align:center}
+.ring{position:relative;width:min(280px,64vw);aspect-ratio:1;margin:8px auto 0}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:14;stroke-linecap:round}
+.ring .track{stroke:var(--line)}
+.ring .val{stroke:url(#ringGrad);stroke-dasharray:0 1000;transition:stroke-dasharray 1.4s var(--ease)}
+.ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .pct{font-size:clamp(2.8rem,8vw,4.4rem);font-weight:800;letter-spacing:-.04em;line-height:1}
+.ring .of{margin-top:6px;font-size:1.1rem;color:var(--muted);font-weight:600}
+.verdict{margin-top:26px;font-size:clamp(1.6rem,4vw,2.6rem);font-weight:800;letter-spacing:-.03em}
+.verdict-sub{margin-top:8px;font-size:1.1rem;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:30px auto 0;max-width:640px}
+.stat{padding:18px 10px;border-radius:22px;background:var(--ans);border:1px solid var(--line)}
+.stat b{display:block;font-size:clamp(1.7rem,4vw,2.5rem);font-weight:800;letter-spacing:-.03em}
+.stat small{font-size:.9rem;color:var(--muted)}
+.stat.ok b{color:var(--ok)} .stat.bad b{color:var(--bad)}
+.review{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:26px}
+.review .dot{width:42px;height:42px;font-size:.95rem}
+.review-label{margin-top:26px;font-size:.9rem;color:var(--muted)}
+.result .btn-primary{margin-top:30px}
+
+/* ---------- Einstellungen ---------- */
+.overlay{position:fixed;inset:0;z-index:50;display:none;background:rgba(10,15,30,.25);
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.overlay.open{display:block;animation:fade .25s both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.panel{position:absolute;top:calc(68px + env(safe-area-inset-top));right:clamp(14px,3vw,32px);width:min(400px,calc(100vw - 28px));
+  max-height:calc(100dvh - 90px);overflow:auto;padding:22px;border-radius:28px;
+  background:var(--glass-strong);border:1px solid var(--glass-border);box-shadow:0 24px 70px rgba(0,0,0,.28);
+  backdrop-filter:blur(32px) saturate(180%);-webkit-backdrop-filter:blur(32px) saturate(180%);
+  animation:panelIn .35s var(--ease) both;transform-origin:top right}
+@keyframes panelIn{from{opacity:0;transform:scale(.92) translateY(-10px)}to{opacity:1;transform:none}}
+.panel h2{font-size:1.3rem;font-weight:800;letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:center}
+.panel h2 button{width:34px;height:34px;border-radius:50%;background:var(--line);font-size:1.1rem;line-height:1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}
+.row:last-of-type{border-bottom:none}
+.row .lbl{font-weight:650;font-size:1rem}
+.row .lbl small{display:block;font-weight:500;font-size:.8rem;color:var(--muted);margin-top:2px}
+.row.col{flex-direction:column;align-items:stretch}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.mini{padding:10px 16px;border-radius:12px;font-weight:650;font-size:.9rem;background:var(--accent-soft);color:var(--accent);
+  transition:transform .15s,background .2s}
+.mini:hover{transform:translateY(-1px)} .mini:active{transform:scale(.96)}
+.mini.plain{background:var(--line);color:var(--text)}
+.seg{display:inline-flex;padding:3px;border-radius:12px;background:var(--line)}
+.seg button{padding:8px 16px;border-radius:9px;font-weight:650;font-size:.9rem;transition:background .2s,box-shadow .2s}
+.seg button[aria-pressed="true"]{background:var(--glass-strong);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.switch{position:relative;flex:none;width:52px;height:31px;border-radius:99px;background:rgba(120,120,128,.32);transition:background .25s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .25s var(--ease)}
+.switch[aria-checked="true"]{background:#34c759}
+.switch[aria-checked="true"]::after{transform:translateX(21px)}
+.fsz{display:flex;align-items:center;gap:10px}
+.fsz span{min-width:48px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.note{font-size:.8rem;color:var(--bad);margin-top:8px;display:none}
+.note.show{display:block}
+.kbd{margin-top:8px;font-size:.78rem;color:var(--muted);line-height:1.5}
+
+/* ---------- Präsentationsmodus ---------- */
+body.pres main{padding-top:calc(70px + env(safe-area-inset-top))}
+body.pres .screen{max-width:min(1560px,96vw)}
+body.pres .brand,body.pres .dots{display:none}
+body.pres .quiz{padding:clamp(24px,3.2vw,56px)}
+body.pres .progress{height:20px}
+body.pres .q-count{font-size:clamp(1.3rem,2.2vw,2.2rem)}
+body.pres .q-score{font-size:clamp(1.1rem,1.8vw,1.8rem)}
+body.pres .q-text{font-size:clamp(1.9rem,3.8vw,4rem);line-height:1.2}
+body.pres .answers{gap:clamp(14px,1.6vw,26px);margin-top:clamp(22px,3vw,44px)}
+@media (min-width:900px){body.pres .answers{grid-template-columns:1fr 1fr}}
+body.pres .ans{font-size:clamp(1.3rem,2.3vw,2.5rem);padding:clamp(18px,2.2vw,34px);border-radius:28px}
+body.pres .fb-title{font-size:clamp(1.8rem,3.2vw,3.2rem)}
+body.pres .fb-sub,body.pres .fb-expl{font-size:clamp(1.25rem,2vw,2.1rem)}
+body.pres .fb-badge{width:72px;height:72px}
+body.pres .nav .btn-primary,body.pres .nav .btn-ghost{font-size:clamp(1.2rem,1.8vw,1.8rem);padding:clamp(16px,1.6vw,26px) clamp(28px,3vw,52px)}
+body.pres .nav .hint{font-size:1.1rem}
+body.pres .hero h1{font-size:clamp(2.6rem,6vw,6rem)}
+body.pres .hero p.lead{font-size:clamp(1.3rem,2.4vw,2.2rem);max-width:30em}
+body.pres .fact small{font-size:clamp(1rem,1.5vw,1.5rem)}
+body.pres .btn-primary{font-size:clamp(1.5rem,2.4vw,2.4rem);padding:26px 64px}
+body.pres .verdict{font-size:clamp(2.2rem,5vw,5rem)}
+body.pres .stat small,body.pres .verdict-sub{font-size:clamp(1.1rem,1.6vw,1.6rem)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:640px){
+  .facts,.stats{gap:8px}
+  .pill-btn .lbl-t{display:none}
+  .pill-btn{padding:0;width:44px}
+  .brand{display:none}
+  .tools{margin-left:auto}
+  .nav{flex-direction:column-reverse}
+  .nav>*{width:100%}
+  .nav .hint{order:-1}
+  .ans .tag{display:none}
+  .panel{left:14px;right:14px;width:auto}
+}
+
+/* ---------- Animationen aus ---------- */
+body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation:none!important;transition:none!important}
+body.no-anim .ring .val{transition:none!important}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
+@media print{.topbar{display:none}}
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true">
+  <div class="bg-img" id="bgImg"></div>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+</div>
+
+<header class="topbar">
+  <div class="brand"><i></i>Kunstgeschichte · Barock</div>
+  <div class="tools">
+    <button class="pill-btn" id="presBtn" aria-pressed="false" title="Präsentationsmodus">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+      <span class="lbl-t">Präsentation</span>
+    </button>
+    <button class="icon-btn" id="fsBtn" title="Vollbild" aria-label="Vollbild">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+    <button class="icon-btn" id="gearBtn" title="Einstellungen" aria-label="Einstellungen" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- PASSWORT-SPERRE -->
+  <section class="screen active card lock" id="screenLock">
+    <div class="lock-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.2"/></svg>
+    </div>
+    <span class="eyebrow">Geschützt</span>
+    <h1>Zugang gesperrt</h1>
+    <p class="lead">Bitte gib das Passwort ein, um die Seite zu entsperren.</p>
+    <form class="lock-form" id="lockForm" autocomplete="off">
+      <div class="lock-field">
+        <input type="password" id="pwInput" name="password" placeholder="Passwort eingeben" required autocomplete="current-password" aria-label="Passwort">
+        <button type="button" class="toggle-pw" id="togglePw" title="Passwort anzeigen" aria-label="Passwort anzeigen">
+          <svg viewBox="0 0 24 24" id="eyeIcon"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div class="lock-error" id="lockError" role="alert">Falsches Passwort. Bitte erneut versuchen.</div>
+      <button type="submit" class="btn-primary" id="unlockBtn">
+        Freischalten
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+  </section>
+
+  <!-- STARTSEITE -->
+  <section class="screen card hero" id="screenStart">
+    <span class="eyebrow">Live-Quiz</span>
+    <h1>Quiz: <span>Die Kunstepoche Barock</span></h1>
+    <p class="lead">Teste dein Wissen über die Kunstepoche des Barock (ca. 1600–1770): Malerei, Architektur, Bildhauerei und bedeutende Künstler.</p>
+    <div class="facts">
+      <div class="fact"><b>12</b><small>Fragen</small></div>
+      <div class="fact"><b>4</b><small>Antwortmöglichkeiten je Frage</small></div>
+      <div class="fact"><b>1</b><small>richtige Antwort</small></div>
+    </div>
+    <button class="btn-primary" id="startBtn">Quiz starten
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="screen card quiz" id="screenQuiz" aria-live="polite">
+    <div class="q-head">
+      <div class="q-count" id="qCount">Frage 1 von 12</div>
+      <div class="q-score" id="qScore"></div>
+    </div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="12" id="progress"><div id="progressBar"></div></div>
+    <div class="dots" id="dots"></div>
+    <div class="q-body" id="qBody">
+      <h2 class="q-text" id="qText"></h2>
+      <div class="answers" id="answers"></div>
+      <div class="feedback" id="feedback">
+        <div class="fb-top">
+          <div class="fb-badge" id="fbBadge"></div>
+          <div><div class="fb-title" id="fbTitle"></div><div class="fb-sub" id="fbSub"></div></div>
+        </div>
+        <div class="fb-expl" id="fbExpl"></div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn-ghost" id="prevBtn">← Zurück</button>
+      <div class="hint" id="navHint"></div>
+      <button class="btn-primary" id="nextBtn">Weiter →</button>
+    </div>
+  </section>
+
+  <!-- ERGEBNIS -->
+  <section class="screen card result" id="screenResult">
+    <div class="eyebrow">Ergebnis</div>
+    <div class="ring">
+      <svg viewBox="0 0 120 120">
+        <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34c759"/><stop offset="1" stop-color="#0a84ff"/></linearGradient></defs>
+        <circle class="track" cx="60" cy="60" r="52"/>
+        <circle class="val" id="ringVal" cx="60" cy="60" r="52"/>
+      </svg>
+      <div class="center"><div class="pct" id="resPct">0%</div><div class="of" id="resOf">0 von 12</div></div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+    <div class="verdict-sub" id="verdictSub"></div>
+    <div class="stats">
+      <div class="stat ok"><b id="resOk">0</b><small>richtig</small></div>
+      <div class="stat bad"><b id="resBad">0</b><small>falsch</small></div>
+      <div class="stat"><b id="resPct2">0%</b><small>erreicht</small></div>
+    </div>
+    <div class="review-label">Antworten ansehen – tippe auf eine Frage:</div>
+    <div class="review" id="review"></div>
+    <button class="btn-primary" id="restartBtn">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      Quiz erneut starten
+    </button>
+  </section>
+</main>
+
+<!-- EINSTELLUNGEN -->
+<div class="overlay" id="overlay">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <h2 id="setTitle">Einstellungen <button id="closeSet" aria-label="Schließen">✕</button></h2>
+
+    <div class="row col">
+      <div class="lbl">Hintergrundbild<small>Eigenes Bild von diesem Computer wählen</small></div>
+      <div class="btns">
+        <button class="mini" id="bgPick">Bild auswählen…</button>
+        <button class="mini plain" id="bgReset">Zurücksetzen</button>
+      </div>
+      <input type="file" id="bgFile" accept="image/*" hidden>
+      <div class="note" id="bgNote">Das Bild wird nur für diese Sitzung verwendet (zu groß zum Speichern).</div>
+    </div>
+
+    <div class="row">
+      <div class="lbl">Designmodus</div>
+      <div class="seg" role="group" aria-label="Designmodus">
+        <button id="themeLight" aria-pressed="true">Hell</button>
+        <button id="themeDark" aria-pressed="false">Dunkel</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="lbl">Animationen</div>
+      <button class="switch" id="swAnim" role="switch" aria-checked="true" aria-label="Animationen"></button>
+    </div>
+
+    <div class="row">
+      <div class="lbl">Schriftgröße</div>
+      <div class="fsz">
+        <button class="mini plain" id="fsMinus" aria-label="Schrift kleiner">A−</button>
+        <span id="fsVal">100%</span>
+        <button class="mini plain" id="fsPlus" aria-label="Schrift größer">A+</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="lbl">Soundeffekte<small>Dezente Töne bei richtig / falsch</small></div>
+      <button class="switch" id="swSound" role="switch" aria-checked="false" aria-label="Soundeffekte"></button>
+    </div>
+
+    <div class="row">
+      <div class="lbl">Präsentationsmodus<small>Große Schrift für den Beamer</small></div>
+      <button class="switch" id="swPres" role="switch" aria-checked="false" aria-label="Präsentationsmodus"></button>
+    </div>
+
+    <div class="kbd">Tastatur: <b>A–D</b> oder <b>1–4</b> wählt eine Antwort · <b>←</b> / <b>→</b> navigiert · <b>Esc</b> schließt.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===================== FRAGEN ===================== */
+var QUESTIONS = [
+  {
+    q: "In welchem Zeitraum wird die Kunstepoche des Barock ungefähr angesetzt?",
+    a: ["ca. 1450 bis 1600", "ca. 1600 bis 1770", "ca. 1770 bis 1840", "ca. 1840 bis 1900"],
+    c: 1,
+    e: "Der Barock ist eine europäische Kunstepoche von <b>ca. 1600 bis 1770</b>. Er begann zunächst vor allem in Italien."
+  },
+  {
+    q: "Woher stammt vermutlich der Begriff „Barock“?",
+    a: ["Vom italienischen Wort für „Gold“", "Vom französischen Wort für „Schloss“", "Vom portugiesischen Wort „barroco“ für eine unregelmäßige Perle", "Vom griechischen Wort für „Bewegung“"],
+    c: 2,
+    e: "Der Begriff stammt vermutlich vom portugiesischen Wort <b>„barroco“</b>, das eine <b>unregelmäßige Perle</b> bezeichnet."
+  },
+  {
+    q: "Welche Rolle spielte die Gegenreformation für die Kunst des Barock?",
+    a: ["Die katholische Kirche wollte nach der Reformation wieder mehr Menschen gewinnen und gestaltete Kirchen besonders prachtvoll.", "Die Kirche verbot aufwendige Kunstwerke und förderte schlichte Kirchen.", "Die Kirche zog sich aus der Finanzierung von Kunst vollständig zurück.", "Die Kirche ließ nur noch Porträts von Herrschern malen."],
+    c: 0,
+    e: "Die katholische Kirche wollte nach der Reformation <b>wieder mehr Menschen für ihren Glauben gewinnen</b>. Deshalb wurden Kirchen besonders prachtvoll gestaltet, um die Gläubigen <b>emotional anzusprechen</b>."
+  },
+  {
+    q: "Wie nutzten Herrscher wie Ludwig XIV. im Absolutismus Kunst und Architektur?",
+    a: ["Um den Dreißigjährigen Krieg zu beenden", "Um die katholische Kirche zu schwächen", "Ausschließlich für private Feiern ohne politische Absicht", "Um ihre Macht darzustellen"],
+    c: 3,
+    e: "Im Absolutismus regierten Herrscher mit großer Macht. Könige wie Ludwig XIV. nutzten Kunst und Architektur, <b>um ihre Macht darzustellen</b>. Kunst wurde auch für politische Zwecke eingesetzt."
+  },
+  {
+    q: "Welche Merkmale sind typisch für die Barockkunst?",
+    a: ["Statische, ruhige Figuren ohne starke Gefühle", "Bewegte Körperhaltungen, diagonale Linien und starke Hell-Dunkel-Kontraste", "Schlichte Gestaltung mit möglichst wenig Details", "Verzicht auf Licht- und Schatteneffekte"],
+    c: 1,
+    e: "Figuren werden oft in <b>bewegten Körperhaltungen</b> gezeigt, <b>diagonale Linien</b> sorgen für Dynamik und Künstler nutzten <b>starke Kontraste</b> zwischen hellen und dunklen Bereichen."
+  },
+  {
+    q: "Welches Bauwerk wurde unter August dem Starken ausgebaut und ist ein bedeutendes Beispiel barocker Architektur?",
+    a: ["Der Dresdner Zwinger", "Die Würzburger Residenz", "Das Schloss Versailles", "Das Schloss Schönbrunn"],
+    c: 0,
+    e: "Der <b>Dresdner Zwinger</b> wurde unter August dem Starken ausgebaut. Die Würzburger Residenz ist ein anderes bekanntes Bauwerk, Versailles steht in Frankreich und Schönbrunn in Wien."
+  },
+  {
+    q: "Was kennzeichnet barocke Architektur laut Vortrag?",
+    a: ["Kleine, schlichte Gebäude mit glatten Wänden", "Gebäude ganz ohne Skulpturen und Verzierungen", "Große Kuppeln, geschwungene Fassaden und prunkvolle Innenräume", "Ausschließlich Holzbauten ohne Säulen"],
+    c: 2,
+    e: "Barocke Gebäude zeigen <b>große Kuppeln</b>, <b>geschwungene Fassaden</b> sowie Säulen, Stuck, Goldverzierungen und Skulpturen. Sie sollten Macht, Wohlstand und Bedeutung zeigen."
+  },
+  {
+    q: "Wie wird Licht in barocken Gemälden häufig eingesetzt?",
+    a: ["Es beleuchtet alle Bildbereiche gleichmäßig.", "Es wird bewusst vermieden.", "Es dient nur als Verzierung des Rahmens.", "Es wirkt wie ein Spotlight und lenkt die Aufmerksamkeit auf bestimmte Figuren."],
+    c: 3,
+    e: "Licht konnte <b>wie ein Spotlight</b> wirken und die Aufmerksamkeit auf einen bestimmten Bereich lenken. <b>Dunkle Hintergründe</b> verstärkten die Wirkung beleuchteter Figuren."
+  },
+  {
+    q: "Wofür ist der Maler Caravaggio besonders bekannt?",
+    a: ["Für Skulpturen aus Marmor", "Für starken Licht-Schatten-Kontrast (Chiaroscuro) und realistische Figuren", "Für Gartenanlagen und Schlossbauten", "Für farbenreiche Bilder aus einer großen Werkstatt in Antwerpen"],
+    c: 1,
+    e: "Caravaggio (1571–1610) war ein <b>italienischer Maler</b>, bekannt für <b>Chiaroscuro</b> und realistisch dargestellte Menschen. Sein Werk „Die Berufung des Matthäus“ hängt in San Luigi dei Francesi in Rom."
+  },
+  {
+    q: "Welche Aussage über Peter Paul Rubens stimmt laut Vortrag?",
+    a: ["Er war ein flämischer Maler, der hauptsächlich in Antwerpen arbeitete und auch als Diplomat tätig war.", "Er war ein italienischer Maler, der den Tenebrismus entwickelte.", "Er war der wichtigste Bildhauer des Barock und arbeitete in Rom.", "Er war Hofarchitekt von Ludwig XIV."],
+    c: 0,
+    e: "Rubens (1577–1640) war ein <b>flämischer Maler</b>, arbeitete hauptsächlich in <b>Antwerpen</b> und war auch <b>Diplomat</b>. Sein bekanntes Werk ist „Die Kreuzabnahme“."
+  },
+  {
+    q: "Aus welchem Material bestanden viele barocke Skulpturen, und wer gilt als einer der wichtigsten Bildhauer?",
+    a: ["Gips – Peter Paul Rubens", "Bronze – August der Starke", "Marmor – Gian Lorenzo Bernini", "Holz – Caravaggio"],
+    c: 2,
+    e: "Viele Skulpturen bestanden aus <b>Marmor</b>. <b>Gian Lorenzo Bernini</b> gilt als einer der wichtigsten Bildhauer des Barock."
+  },
+  {
+    q: "Welche Kunstrichtung setzte sich ab etwa 1770 zunehmend durch und löste den Barock ab?",
+    a: ["Die Renaissance mit noch mehr Prunk", "Die Gegenreformation als neuer Kunststil", "Der Absolutismus als künstlerische Epoche", "Der Klassizismus mit Orientierung an der Antike"],
+    c: 3,
+    e: "Um ungefähr 1770 setzte sich der <b>Klassizismus</b> durch. Künstler orientierten sich an der <b>Antike</b>, klare Formen und eine ausgewogene Gestaltung wurden wichtiger."
+  }
+];
+var N = QUESTIONS.length;
+var LETTERS = ["A","B","C","D"];
+
+var OK_TITLES   = ["Richtig!"];
+var OK_SUBS     = ["Sehr gut aufgepasst!","Genau! Das habt ihr richtig erkannt!","Stark! Das habt ihr gewusst!","Perfekt getroffen – weiter so!","Tolle Teamarbeit – das war richtig!"];
+var BAD_TITLES  = ["Leider falsch!"];
+var BAD_SUBS    = ["Leider nicht ganz! Die richtige Antwort ist {L}.","Knapp daneben! Jetzt wisst ihr es für die nächste Frage.","Nicht ganz – aber jetzt wisst ihr es! Richtig ist {L}.","Schade! Die richtige Antwort ist {L}. Beim nächsten Mal klappt es!"];
+
+var RESULTS = [
+  {max:3,  t:"Da ist noch Luft nach oben!", s:"Mit diesem neuen Wissen klappt es beim nächsten Mal bestimmt besser."},
+  {max:6,  t:"Ein guter Anfang!",           s:"Ihr habt schon einiges mitgenommen – da geht noch mehr."},
+  {max:9,  t:"Gut gemacht!",                s:"Solides Wissen über die Epoche des Barock."},
+  {max:11, t:"Sehr gut!",                   s:"Das war richtig stark – fast alles gewusst!"},
+  {max:12, t:"Perfekt! Du bist ein echter Experte!", s:"Alle Fragen richtig – herzlichen Glückwunsch!"}
+];
+
+/* ===================== STATE & EINSTELLUNGEN ===================== */
+var KEY = "barockQuiz.settings.v1", BGKEY = "barockQuiz.bg.v1";
+var SCALES = [0.85,0.92,1,1.1,1.2,1.3,1.45];
+var settings = {theme:"light", anim:true, sound:false, scaleIdx:2, pres:false};
+var bgData = null;
+var cur = 0, answers = [], started = false;
+
+function $(id){return document.getElementById(id);}
+function load(){
+  try{ var s = JSON.parse(localStorage.getItem(KEY)||"null"); if(s){ for(var k in settings){ if(k in s) settings[k]=s[k]; } } }catch(e){}
+  try{ bgData = localStorage.getItem(BGKEY) || null; }catch(e){}
+  if(typeof settings.scaleIdx!=="number"||settings.scaleIdx<0||settings.scaleIdx>=SCALES.length) settings.scaleIdx=2;
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(settings)); }catch(e){} }
+
+function applySettings(){
+  var root = document.documentElement;
+  root.setAttribute("data-theme", settings.theme);
+  root.style.setProperty("--scale", SCALES[settings.scaleIdx]);
+  document.body.classList.toggle("no-anim", !settings.anim);
+  document.body.classList.toggle("pres", settings.pres);
+  document.body.classList.toggle("has-bg", !!bgData);
+  $("bgImg").style.backgroundImage = bgData ? 'url("'+bgData+'")' : "none";
+  $("themeLight").setAttribute("aria-pressed", settings.theme==="light");
+  $("themeDark").setAttribute("aria-pressed", settings.theme==="dark");
+  $("swAnim").setAttribute("aria-checked", settings.anim);
+  $("swSound").setAttribute("aria-checked", settings.sound);
+  $("swPres").setAttribute("aria-checked", settings.pres);
+  $("presBtn").setAttribute("aria-pressed", settings.pres);
+  $("presBtn").classList.toggle("on", settings.pres);
+  $("fsVal").textContent = Math.round(SCALES[settings.scaleIdx]*100)+"%";
+  $("fsMinus").disabled = settings.scaleIdx===0;
+  $("fsPlus").disabled = settings.scaleIdx===SCALES.length-1;
+  $("fsMinus").style.opacity = $("fsMinus").disabled?.4:1;
+  $("fsPlus").style.opacity = $("fsPlus").disabled?.4:1;
+}
+
+/* ===================== SOUND ===================== */
+var actx = null;
+function tone(freq, start, dur, vol, type){
+  var o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + start;
+  o.type = type||"sine"; o.frequency.setValueAtTime(freq, t0);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+  o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0+dur+0.05);
+}
+function playSound(ok){
+  if(!settings.sound) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==="suspended") actx.resume();
+    if(ok){ tone(523.25,0,.22,.12); tone(659.25,.11,.22,.12); tone(783.99,.22,.38,.12); }
+    else  { tone(246.94,0,.25,.10,"triangle"); tone(196,.17,.4,.10,"triangle"); }
+  }catch(e){}
+}
+
+/* ===================== PASSWORT (nur Hash) ===================== */
+/* Klartext-Passwort steht nirgendwo im Script – nur SHA-256-Hash */
+var PW_HASH = "f997bf850e5f1ca0065e24fc890e8700c62b32aeefbd89620a38418885bd33a1";
+var UNLOCK_KEY = "barockQuiz.unlocked.v1";
+var unlocked = false;
+
+/* SHA-256 (Web Crypto wenn verfügbar, sonst reine JS-Fallback – funktioniert auch unter file://) */
+function sha256hex(str){
+  if(window.crypto && crypto.subtle){
+    var enc = new TextEncoder().encode(str);
+    return crypto.subtle.digest("SHA-256", enc).then(function(buf){
+      var a = new Uint8Array(buf), h = "";
+      for(var i=0;i<a.length;i++) h += a[i].toString(16).padStart(2,"0");
+      return h;
+    });
+  }
+  return Promise.resolve(sha256js(str));
+}
+
+function sha256js(ascii){
+  function rrot(n,x){ return (x>>>n)|(x<<(32-n)); }
+  var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var bytes = [];
+  for(var i=0;i<ascii.length;i++){
+    var c = ascii.charCodeAt(i);
+    if(c<0x80) bytes.push(c);
+    else if(c<0x800){ bytes.push(0xc0|(c>>6), 0x80|(c&0x3f)); }
+    else if(c<0xd800||c>=0xe000){ bytes.push(0xe0|(c>>12), 0x80|((c>>6)&0x3f), 0x80|(c&0x3f)); }
+    else { i++; var cp=0x10000+(((c&0x3ff)<<10)|(ascii.charCodeAt(i)&0x3ff));
+      bytes.push(0xf0|(cp>>18),0x80|((cp>>12)&0x3f),0x80|((cp>>6)&0x3f),0x80|(cp&0x3f)); }
+  }
+  var bitLen = bytes.length*8;
+  bytes.push(0x80);
+  while((bytes.length%64)!==56) bytes.push(0);
+  for(var j=56;j>=0;j-=8) bytes.push((bitLen/Math.pow(2,j))&0xff);
+  for(var off=0;off<bytes.length;off+=64){
+    var w = new Array(64), a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7], t1,t2,s0,s1,ch,maj;
+    for(i=0;i<16;i++) w[i]=(bytes[off+i*4]<<24)|(bytes[off+i*4+1]<<16)|(bytes[off+i*4+2]<<8)|bytes[off+i*4+3];
+    for(i=16;i<64;i++){ s0=rrot(7,w[i-15])^rrot(18,w[i-15])^(w[i-15]>>>3);
+      s1=rrot(17,w[i-2])^rrot(19,w[i-2])^(w[i-2]>>>10); w[i]=(w[i-16]+s0+w[i-7]+s1)|0; }
+    for(i=0;i<64;i++){ s1=rrot(6,e)^rrot(11,e)^rrot(25,e); ch=(e&f)^((~e)&g); t1=(h+s1+ch+K[i]+w[i])|0;
+      s0=rrot(2,a)^rrot(13,a)^rrot(22,a); maj=(a&b)^(a&c)^(b&c); t2=(s0+maj)|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0; }
+    H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+c)|0; H[3]=(H[3]+d)|0;
+    H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+  }
+  function hex(n){ return ("00000000"+(n>>>0).toString(16)).slice(-8); }
+  return hex(H[0])+hex(H[1])+hex(H[2])+hex(H[3])+hex(H[4])+hex(H[5])+hex(H[6])+hex(H[7]);
+}
+
+function isUnlocked(){
+  try{ return sessionStorage.getItem(UNLOCK_KEY) === "1"; }catch(e){ return false; }
+}
+function setUnlocked(){
+  unlocked = true;
+  try{ sessionStorage.setItem(UNLOCK_KEY, "1"); }catch(e){}
+  document.body.classList.remove("locked");
+}
+
+function tryUnlock(pw){
+  return sha256hex(pw).then(function(hash){ return hash === PW_HASH; });
+}
+
+/* ===================== ANZEIGE ===================== */
+var screens = {lock:$("screenLock"), start:$("screenStart"), quiz:$("screenQuiz"), result:$("screenResult")};
+function show(name){
+  for(var k in screens){ screens[k].classList.remove("active"); }
+  void screens[name].offsetWidth;
+  screens[name].classList.add("active");
+  window.scrollTo(0,0);
+  if(name === "lock") document.body.classList.add("locked");
+  else document.body.classList.remove("locked");
+}
+function firstUnanswered(){ for(var i=0;i<N;i++){ if(answers[i]===null) return i; } return N; }
+function answeredCount(){ var n=0; for(var i=0;i<N;i++){ if(answers[i]!==null) n++; } return n; }
+function correctCount(){ var n=0; for(var i=0;i<N;i++){ if(answers[i]===QUESTIONS[i].c) n++; } return n; }
+
+function renderDots(){
+  var box = $("dots"), fu = firstUnanswered();
+  box.innerHTML = "";
+  for(var i=0;i<N;i++){
+    (function(i){
+      var b = document.createElement("button");
+      b.className = "dot"; b.textContent = i+1; b.type="button";
+      b.setAttribute("aria-label","Zu Frage "+(i+1));
+      if(i===cur) b.classList.add("cur");
+      if(answers[i]!==null) b.classList.add(answers[i]===QUESTIONS[i].c?"ok":"bad");
+      if(i>fu) b.disabled = true;
+      b.onclick = function(){ goTo(i); };
+      box.appendChild(b);
+    })(i);
+  }
+}
+
+function renderQuestion(dir, fresh){
+  var q = QUESTIONS[cur];
+  $("qCount").textContent = "Frage "+(cur+1)+" von "+N;
+  $("progressBar").style.width = ((cur+1)/N*100)+"%";
+  $("progress").setAttribute("aria-valuenow", cur+1);
+  $("qScore").textContent = answeredCount()+" von "+N+" beantwortet";
+  $("qText").textContent = q.q;
+
+  var body = $("qBody");
+  body.classList.remove("slide-next","slide-prev");
+  if(dir){ void body.offsetWidth; body.classList.add(dir>0?"slide-next":"slide-prev"); }
+
+  var box = $("answers"); box.innerHTML = "";
+  q.a.forEach(function(text, i){
+    var b = document.createElement("button");
+    b.type="button"; b.className="ans"; b.dataset.i=i;
+    b.innerHTML = '<span class="letter">'+LETTERS[i]+'</span><span class="txt"></span>';
+    b.querySelector(".txt").textContent = text;
+    b.onclick = function(){ choose(i); };
+    box.appendChild(b);
+  });
+
+  var fb = $("feedback"); fb.className = "feedback";
+  if(answers[cur]!==null) reveal(false);
+  renderDots(); renderNav();
+}
+
+function reveal(animate){
+  var q = QUESTIONS[cur], pick = answers[cur], ok = pick===q.c;
+  var btns = $("answers").children;
+  for(var i=0;i<btns.length;i++){
+    var b = btns[i];
+    b.classList.add("locked");
+    b.classList.remove("correct","wrong","chosen","reveal");
+    b.classList.add(i===q.c?"correct":"wrong");
+    if(animate) b.classList.add("reveal");
+    var old = b.querySelector(".tag"); if(old) old.remove();
+    if(i===pick){
+      b.classList.add("chosen");
+      var t = document.createElement("span"); t.className="tag"; t.textContent="Eure Wahl"; b.appendChild(t);
+    }
+  }
+  var fb = $("feedback");
+  fb.className = "feedback show "+(ok?"ok":"bad")+(animate?" reveal":"");
+  $("fbBadge").innerHTML = ok
+    ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+    : '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  $("fbTitle").textContent = ok ? OK_TITLES[0] : BAD_TITLES[0];
+  var subs = ok ? OK_SUBS : BAD_SUBS;
+  $("fbSub").textContent = subs[cur % subs.length].replace("{L}", LETTERS[q.c]);
+  $("fbExpl").innerHTML = "<b>Warum?</b> " + q.e;
+  if(animate){
+    setTimeout(function(){ try{ fb.scrollIntoView({behavior: settings.anim?"smooth":"auto", block:"nearest"}); }catch(e){} }, 120);
+  }
+}
+
+function choose(i){
+  if(answers[cur]!==null) return;      // Antwort ist gesperrt
+  answers[cur] = i;
+  reveal(true);
+  playSound(i===QUESTIONS[cur].c);
+  $("qScore").textContent = answeredCount()+" von "+N+" beantwortet";
+  renderDots(); renderNav();
+}
+
+function renderNav(){
+  var prev=$("prevBtn"), next=$("nextBtn"), hint=$("navHint");
+  var answered = answers[cur]!==null, last = cur===N-1;
+  prev.disabled = cur===0;
+  prev.style.visibility = cur===0 ? "hidden" : "visible";
+  if(last){
+    next.textContent = "Quiz abschließen ✓";
+    var all = answeredCount()===N;
+    next.disabled = !all;
+    hint.textContent = all ? "" : (answered ? "Beantworte zuerst alle Fragen ("+(N-answeredCount())+" offen)." : "Wählt eine Antwort aus.");
+  }else{
+    next.textContent = "Weiter →";
+    next.disabled = !answered;
+    hint.textContent = answered ? "" : "Wählt eine Antwort aus.";
+  }
+}
+
+function goTo(i){
+  if(i<0||i>=N||i===cur) return;
+  if(i>firstUnanswered()) return;
+  var dir = i>cur?1:-1; cur=i;
+  renderQuestion(dir);
+}
+function next(){
+  if($("nextBtn").disabled) return;
+  if(cur===N-1){ finish(); } else { goTo(cur+1); }
+}
+function prev(){ if(cur>0) goTo(cur-1); }
+
+function startQuiz(){
+  if(!unlocked){ show("lock"); return; }
+  answers = []; for(var i=0;i<N;i++) answers.push(null);
+  cur = 0; started = true;
+  show("quiz"); renderQuestion(0);
+}
+
+function finish(){
+  if(answeredCount()<N) return;
+  var ok = correctCount(), bad = N-ok, pct = Math.round(ok/N*100);
+  $("resOk").textContent = ok; $("resBad").textContent = bad;
+  $("resPct").textContent = pct+"%"; $("resPct2").textContent = pct+"%";
+  $("resOf").textContent = ok+" von "+N;
+  var r = RESULTS[RESULTS.length-1];
+  for(var i=0;i<RESULTS.length;i++){ if(ok<=RESULTS[i].max){ r=RESULTS[i]; break; } }
+  $("verdict").textContent = r.t; $("verdictSub").textContent = r.s;
+  var rv = $("review"); rv.innerHTML="";
+  for(var j=0;j<N;j++){
+    (function(j){
+      var b=document.createElement("button"); b.type="button";
+      b.className="dot "+(answers[j]===QUESTIONS[j].c?"ok":"bad"); b.textContent=j+1;
+      b.setAttribute("aria-label","Frage "+(j+1)+" ansehen");
+      b.onclick=function(){ cur=j; show("quiz"); renderQuestion(0); };
+      rv.appendChild(b);
+    })(j);
+  }
+  var ring=$("ringVal"), circ=2*Math.PI*52;
+  ring.style.strokeDasharray = "0 1000";
+  show("result");
+  setTimeout(function(){ ring.style.strokeDasharray = (circ*ok/N)+" 1000"; }, 80);
+}
+
+/* ===================== EINSTELLUNGEN-UI ===================== */
+function openSettings(){ $("overlay").classList.add("open"); $("closeSet").focus(); }
+function closeSettings(){ $("overlay").classList.remove("open"); $("gearBtn").focus(); }
+
+function fullscreenToggle(){
+  var d=document, el=d.documentElement;
+  try{
+    if(d.fullscreenElement||d.webkitFullscreenElement){
+      (d.exitFullscreen||d.webkitExitFullscreen).call(d);
+    }else{
+      var f = el.requestFullscreen||el.webkitRequestFullscreen;
+      if(f) f.call(el);
+    }
+  }catch(e){}
+}
+
+function setBackground(file){
+  if(!file||!/^image\//.test(file.type)) return;
+  var url = URL.createObjectURL(file), img = new Image();
+  img.onload = function(){
+    var max=1920, w=img.naturalWidth, h=img.naturalHeight, s=Math.min(1, max/Math.max(w,h));
+    var c=document.createElement("canvas"); c.width=Math.round(w*s); c.height=Math.round(h*s);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    var data; try{ data=c.toDataURL("image/jpeg",.85); }catch(e){ data=null; }
+    URL.revokeObjectURL(url);
+    if(!data) return;
+    bgData = data; applySettings();
+    var stored = true;
+    try{ localStorage.setItem(BGKEY, data); }catch(e){ stored=false; }
+    $("bgNote").classList.toggle("show", !stored);
+  };
+  img.onerror = function(){ URL.revokeObjectURL(url); };
+  img.src = url;
+}
+
+function bind(){
+  $("startBtn").onclick = startQuiz;
+  $("prevBtn").onclick = prev;
+  $("nextBtn").onclick = next;
+  $("restartBtn").onclick = startQuiz;
+  $("gearBtn").onclick = openSettings;
+  $("closeSet").onclick = closeSettings;
+  $("overlay").addEventListener("mousedown", function(e){ if(e.target===$("overlay")) closeSettings(); });
+  $("fsBtn").onclick = fullscreenToggle;
+  $("presBtn").onclick = function(){ settings.pres=!settings.pres; save(); applySettings(); };
+  $("swPres").onclick = $("presBtn").onclick;
+  $("themeLight").onclick = function(){ settings.theme="light"; save(); applySettings(); };
+  $("themeDark").onclick  = function(){ settings.theme="dark"; save(); applySettings(); };
+  $("swAnim").onclick  = function(){ settings.anim=!settings.anim; save(); applySettings(); };
+  $("swSound").onclick = function(){ settings.sound=!settings.sound; save(); applySettings(); if(settings.sound) playSound(true); };
+  $("fsMinus").onclick = function(){ if(settings.scaleIdx>0){ settings.scaleIdx--; save(); applySettings(); } };
+  $("fsPlus").onclick  = function(){ if(settings.scaleIdx<SCALES.length-1){ settings.scaleIdx++; save(); applySettings(); } };
+  $("bgPick").onclick  = function(){ $("bgFile").click(); };
+  $("bgFile").onchange = function(e){ setBackground(e.target.files[0]); e.target.value=""; };
+  $("bgReset").onclick = function(){
+    bgData=null; try{ localStorage.removeItem(BGKEY); }catch(e){}
+    $("bgNote").classList.remove("show"); applySettings();
+  };
+
+  /* Passwort-Formular */
+  $("lockForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var btn = $("unlockBtn"), err = $("lockError"), inp = $("pwInput");
+    err.classList.remove("show");
+    btn.disabled = true;
+    var pw = inp.value;
+    tryUnlock(pw).then(function(ok){
+      if(ok){
+        setUnlocked();
+        playSound(true);
+        show("start");
+        inp.value = "";
+      }else{
+        err.classList.add("show");
+        playSound(false);
+        inp.select();
+        btn.disabled = false;
+      }
+    }).catch(function(){
+      err.textContent = "Technischer Fehler. Bitte Seite neu laden.";
+      err.classList.add("show");
+      btn.disabled = false;
+    });
+  });
+
+  $("togglePw").onclick = function(){
+    var inp = $("pwInput"), icon = $("eyeIcon");
+    if(inp.type === "password"){
+      inp.type = "text";
+      icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+      $("togglePw").title = "Passwort verbergen";
+      $("togglePw").setAttribute("aria-label","Passwort verbergen");
+    }else{
+      inp.type = "password";
+      icon.innerHTML = '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>';
+      $("togglePw").title = "Passwort anzeigen";
+      $("togglePw").setAttribute("aria-label","Passwort anzeigen");
+    }
+  };
+
+  document.addEventListener("keydown", function(e){
+    if(e.ctrlKey||e.metaKey||e.altKey) return;
+    if(e.key==="Escape"){ if($("overlay").classList.contains("open")) closeSettings(); return; }
+    if($("overlay").classList.contains("open")) return;
+    if(!screens.quiz.classList.contains("active")) return;
+    var k = e.key.toLowerCase(), idx = -1;
+    if("abcd".indexOf(k)>-1 && k.length===1) idx="abcd".indexOf(k);
+    else if("1234".indexOf(k)>-1 && k.length===1) idx=parseInt(k,10)-1;
+    if(idx>-1){ choose(idx); return; }
+    if(e.key==="ArrowRight"){ next(); }
+    else if(e.key==="ArrowLeft"){ prev(); }
+  });
+}
+
+load(); applySettings(); bind();
+
+/* Beim Laden: entsperrt (Session) → Startseite, sonst Passwort-Sperre */
+if(isUnlocked()){
+  setUnlocked();
+  show("start");
+}else{
+  document.body.classList.add("locked");
+  show("lock");
+  setTimeout(function(){ try{ $("pwInput").focus(); }catch(e){} }, 80);
+}
+})();
+</script>
+</body>
+</html>
